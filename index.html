@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Alliander 3D</title>
+    <meta name="description" content="Bekijk het Alliander-logo in 3D en open je eigen SVG-, STL- of glTF-bestand. Alles lokaal in je browser." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>Alliander in 3D</h1>
+        <p class="tagline">Sleep om te draaien, scroll of knijp om te zoomen.</p>
+      </header>
+
+      <main class="main">
+        <div id="viewer" class="viewer">
+          <canvas id="scene" tabindex="0" aria-label="3D-model van het Alliander-logo. Sleep of gebruik de pijltjestoetsen om te draaien, scroll of knijp om te zoomen."></canvas>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <div id="drop-hint" class="drop-hint" aria-hidden="true">Laat los om te openen</div>
+        </div>
+
+        <div class="toolbar">
+          <input id="file" class="visually-hidden" type="file" accept=".svg,.stl,.glb,.gltf" />
+          <button id="pick" class="button button--primary" type="button">Bestand kiezen</button>
+          <button id="reset" class="button" type="button" hidden>Terug naar logo</button>
+          <p id="current" class="current">Alliander-logo</p>
+        </div>
+
+        <p id="error" class="error" role="alert"></p>
+        <p class="hint">
+          SVG wordt geëxtrudeerd, STL en glTF worden direct getoond. Je bestand blijft op je apparaat.
+        </p>
+      </main>
+
+      <footer class="footer">
+        Het Alliander-logo is eigendom van Alliander. Deze persoonlijke demo is geen officiële uiting.
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

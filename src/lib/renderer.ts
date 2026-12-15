@@ -1,7 +1,7 @@
 import { rgb } from 'd3-color';
 import { normal, rotate, type Model, type Rgb, type Vec3 } from './geometry';
 
-const LIGHT: Vec3 = { x: -0.35, y: 0.55, z: 0.76 };
+const LIGHT: Vec3 = { x: -0.25, y: 0.35, z: 0.9 };
 
 export interface View {
   yaw: number;
@@ -13,6 +13,7 @@ export interface View {
 interface Face {
   depth: number;
   layer: number;
+  back: boolean;
   ax: number;
   ay: number;
   bx: number;
@@ -24,14 +25,14 @@ interface Face {
 
 function shade(base: Rgb, normalVector: Vec3): string {
   const diffuse = Math.max(0, normalVector.x * LIGHT.x + normalVector.y * LIGHT.y + normalVector.z * LIGHT.z);
-  const factor = 0.45 + 0.55 * diffuse;
+  const factor = 0.5 + 0.5 * diffuse;
   return rgb(base[0] * factor, base[1] * factor, base[2] * factor).formatRgb();
 }
 
 /**
  * Paint the model with an orthographic projection and a painter's algorithm:
- * triangles are sorted back-to-front by their average depth and flat-shaded
- * against a fixed light.
+ * back faces first, then front faces, sorted back-to-front per layer band and
+ * flat-shaded against a fixed light.
  */
 export function drawModel(
   context: CanvasRenderingContext2D,
@@ -59,26 +60,33 @@ export function drawModel(
     // Backface-free painter's algorithm: skip slivers that project to nothing.
     if (Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) < 0.05) continue;
 
+    const normalVector = normal(a, b, c);
     faces.push({
       depth: (a.z + b.z + c.z) / 3,
       layer: triangle.layer ?? 0,
+      back: normalVector.z < 0,
       ax,
       ay,
       bx,
       by,
       cx,
       cy,
-      fill: shade(triangle.color, normal(a, b, c)),
+      fill: shade(triangle.color, normalVector),
     });
   }
 
   // Stacked layers are painted in band order; when the model is viewed from
   // behind, that order reverses. Within a band, far triangles go first.
   const direction = Math.cos(view.yaw) * Math.cos(view.pitch) >= 0 ? 1 : -1;
-  faces.sort((first, second) => (first.layer - second.layer) * direction || first.depth - second.depth);
+  const order = (first: Face, second: Face): number =>
+    (first.layer - second.layer) * direction || first.depth - second.depth;
+  // Back faces are painted in their own pass: their shading is dark and a
+  // shared screen edge would otherwise bleed through the front cap's seams.
+  const back = faces.filter((face) => face.back).sort(order);
+  const front = faces.filter((face) => !face.back).sort(order);
 
   context.clearRect(0, 0, width, height);
-  for (const face of faces) {
+  for (const face of back.concat(front)) {
     context.beginPath();
     context.moveTo(face.ax, face.ay);
     context.lineTo(face.bx, face.by);

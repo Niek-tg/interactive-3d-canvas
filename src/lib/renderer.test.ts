@@ -76,4 +76,29 @@ describe('drawModel', () => {
     expect(calls.filter((call) => call === 'fill')).toHaveLength(1);
     expect(calls[2]).toBe('move 50 50');
   });
+
+  it('paints back faces before front faces', () => {
+    const fills: string[] = [];
+    const recorder = {
+      ...context,
+      fillStyle: '',
+      fill(this: { fillStyle: string }) {
+        fills.push(this.fillStyle);
+      },
+    } as unknown as CanvasRenderingContext2D & { fillStyle: string };
+
+    const model: Model = {
+      triangles: [
+        { a: { x: 0, y: 0, z: 1 }, b: { x: 10, y: 0, z: 1 }, c: { x: 0, y: 10, z: 1 }, color: [255, 255, 255] },
+        { a: { x: 0, y: 0, z: -1 }, b: { x: 0, y: 10, z: -1 }, c: { x: 10, y: 0, z: -1 }, color: [255, 255, 255] },
+      ],
+    };
+
+    drawModel(recorder, model, { yaw: 0, pitch: 0, scale: 10 }, 100, 100);
+
+    expect(fills).toHaveLength(2);
+    // The back face is lit from behind, so it is the darker of the two.
+    expect(fills[0]).not.toBe(fills[1]);
+    expect(fills[0]).toBe('rgb(128, 128, 128)');
+  });
 });

@@ -88,8 +88,14 @@ export class Viewer {
   }
 
   /** Show a user file. Rejects with a Dutch message and keeps the current model. */
-  async loadFile(file: File): Promise<void> {
+  async loadFile(file: File, signal?: AbortSignal): Promise<void> {
     const model = await createModelFromFile(file);
+    // Cancelled (reset or a newer upload): drop the result instead of replacing
+    // what the viewer currently shows.
+    if (signal?.aborted) {
+      disposeObject(model);
+      return;
+    }
     this.setRoot(normalise(model));
   }
 

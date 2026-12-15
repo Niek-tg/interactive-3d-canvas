@@ -84,7 +84,58 @@ export async function createStlModel(buffer: ArrayBuffer): Promise<Mesh> {
   return new Mesh(geometry, neutralMaterial());
 }
 
+interface GltfJson {
+  buffers?: { uri?: string }[];
+  images?: { uri?: string }[];
+}
+
+const GLB_MAGIC = 0x46546c67; // 'glTF'
+const GLB_JSON_CHUNK = 0x4e4f534a; // 'JSON'
+
+/** Read the glTF JSON from either a plain .gltf document or a .glb JSON chunk. */
+function gltfJson(buffer: ArrayBuffer): GltfJson {
+  const view = new DataView(buffer);
+  if (buffer.byteLength >= 12 && view.getUint32(0, true) === GLB_MAGIC) {
+    let offset = 12;
+    while (offset + 8 <= buffer.byteLength) {
+      const length = view.getUint32(offset, true);
+      const type = view.getUint32(offset + 4, true);
+      const start = offset + 8;
+      if (start + length > buffer.byteLength) break;
+      if (type === GLB_JSON_CHUNK) {
+        return JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, start, length)));
+      }
+      offset = start + length;
+    }
+    throw new Error('Geen JSON-blok in dit GLB-bestand.');
+  }
+  return JSON.parse(new TextDecoder().decode(buffer));
+}
+
+/**
+ * Reject external buffer/image references before three.js touches them: only
+ * embedded `data:` URIs are allowed, so a local file can never trigger a
+ * network request. Exported for the regression test.
+ */
+export function assertEmbeddedGltfResources(json: GltfJson): void {
+  for (const resource of [...(json.buffers ?? []), ...(json.images ?? [])]) {
+    const uri = resource?.uri;
+    if (uri === undefined || uri.startsWith('data:')) continue;
+    throw new Error(
+      `Dit glTF-bestand verwijst naar het externe bestand “${uri}”. Gebruik een .glb of een .gltf met ingebedde data.`,
+    );
+  }
+}
+
 export async function createGltfModel(buffer: ArrayBuffer): Promise<Object3D> {
+  let json: GltfJson;
+  try {
+    json = gltfJson(buffer);
+  } catch {
+    throw new Error('Dit glTF-bestand bevat geen leesbare JSON.');
+  }
+  assertEmbeddedGltfResources(json);
+
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   try {
     const gltf = await new GLTFLoader().parseAsync(buffer, '');

@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Box3, Mesh, MeshPhysicalMaterial, TorusGeometry, Vector3 } from 'three';
-import { neutralMaterial, countTriangles, createStlModel, normalise } from './model';
+import {
+  neutralMaterial,
+  countTriangles,
+  createGltfModel,
+  createStlModel,
+  normalise,
+  assertEmbeddedGltfResources,
+} from './model';
 
 const ASCII_STL = `solid tetra
   facet normal 0 0 1
@@ -62,6 +69,58 @@ describe('createStlModel', () => {
 
   it('rejects garbage with a Dutch message', async () => {
     await expect(createStlModel(ascii('dit is geen stl'))).rejects.toThrow(/geen leesbare driehoeken/);
+  });
+});
+
+describe('createGltfModel', () => {
+  const remoteGltf = JSON.stringify({
+    asset: { version: '2.0' },
+    buffers: [{ byteLength: 36, uri: 'https://example.com/model.bin' }],
+  });
+
+  it('rejects external buffers without issuing a network request', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    await expect(createGltfModel(ascii(remoteGltf))).rejects.toThrow(/verwijst naar het externe bestand/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it('rejects relative image references', async () => {
+    const gltf = JSON.stringify({
+      asset: { version: '2.0' },
+      images: [{ uri: 'textures/albedo.png' }],
+    });
+
+    await expect(createGltfModel(ascii(gltf))).rejects.toThrow(/textures\/albedo\.png/);
+  });
+
+  it('rejects external resources inside a GLB JSON chunk', async () => {
+    const json = new TextEncoder().encode(JSON.stringify({ buffers: [{ uri: 'model.bin' }] }));
+    const padded = json.length % 4 === 0 ? json : new Uint8Array([...json, ...[32, 32, 32].slice(0, 4 - (json.length % 4))]);
+    const buffer = new ArrayBuffer(12 + 8 + padded.length);
+    const view = new DataView(buffer);
+    view.setUint32(0, 0x46546c67, true); // glTF
+    view.setUint32(4, 2, true);
+    view.setUint32(8, buffer.byteLength, true);
+    view.setUint32(12, padded.length, true);
+    view.setUint32(16, 0x4e4f534a, true); // JSON
+    new Uint8Array(buffer, 20).set(padded);
+
+    await expect(createGltfModel(buffer)).rejects.toThrow(/model\.bin/);
+  });
+
+  it('allows embedded data URIs', () => {
+    expect(() =>
+      assertEmbeddedGltfResources({
+        buffers: [{ uri: 'data:application/octet-stream;base64,AAAA' }],
+        images: [{ uri: 'data:image/png;base64,AAAA' }],
+      }),
+    ).not.toThrow();
+  });
+
+  it('rejects unreadable JSON with a Dutch message', async () => {
+    await expect(createGltfModel(ascii('dit is geen gltf'))).rejects.toThrow(/geen leesbare JSON/);
   });
 });
 

@@ -21,6 +21,12 @@ const fallback = el<HTMLElement>('#fallback');
 
 let viewer: Viewer | null = null;
 let request = 0;
+let pending: AbortController | null = null;
+
+function cancelPending(): void {
+  pending?.abort();
+  pending = null;
+}
 
 function setStatus(text: string, busy = false): void {
   status.textContent = text;
@@ -36,13 +42,16 @@ function showError(message: string): void {
 async function openFile(file: File): Promise<void> {
   if (!viewer) return;
   const token = ++request;
+  cancelPending();
+  const controller = new AbortController();
+  pending = controller;
 
   showError('');
   setStatus('Bestand laden…', true);
   pickButton.disabled = true;
 
   try {
-    await viewer.loadFile(file);
+    await viewer.loadFile(file, controller.signal);
     if (token !== request) return;
     currentLabel.textContent = file.name;
     resetButton.hidden = false;
@@ -51,6 +60,7 @@ async function openFile(file: File): Promise<void> {
     showError(error instanceof Error ? error.message : 'Dit bestand kon niet worden geopend.');
   } finally {
     if (token !== request) return;
+    pending = null;
     pickButton.disabled = false;
     setStatus('');
   }
@@ -59,8 +69,10 @@ async function openFile(file: File): Promise<void> {
 function backToLogo(): void {
   if (!viewer) return;
   request++;
+  cancelPending();
   showError('');
   setStatus('');
+  pickButton.disabled = false;
   viewer.showLogo();
   currentLabel.textContent = LOGO_NAME;
   resetButton.hidden = true;

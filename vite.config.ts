@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  base: '/alliander-3d/',
+  base: '/interactive-3d-canvas/',
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],

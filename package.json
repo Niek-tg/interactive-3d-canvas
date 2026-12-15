@@ -1,10 +1,10 @@
 {
-  "name": "alliander-3d",
+  "name": "interactive-3d-canvas",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
-  "description": "3D viewer for the Alliander logo, with local SVG/STL/glTF playback.",
+  "description": "Interactive 3D canvas: extruded SVG, STL and glTF in the browser, rendered with three.js.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -12,14 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "d3-color": "^3.1.1",
-    "d3-selection": "^3.0.1",
-    "earcut": "^3.2.4",
-    "svgpath": "^2.7.2"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/d3-color": "^3.1.3",
-    "@types/d3-selection": "^3.0.14",
+    "@types/three": "^0.187.0",
     "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",

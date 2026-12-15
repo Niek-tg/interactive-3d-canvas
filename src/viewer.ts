@@ -24,6 +24,19 @@ const IDLE_RAMP = 600;
 const ACTIVE_WINDOW = 1000;
 const IDLE_FRAME_MS = 33;
 
+/**
+ * Swap the shown root: detach the outgoing one, attach the incoming one. The
+ * cached logo only leaves the scene so it can be reused on reset; a user model
+ * is disposed.
+ */
+export function swapRoot(scene: Scene, previous: Group | null, next: Group, logo: Group | null): void {
+  if (previous && previous !== next) {
+    scene.remove(previous);
+    if (previous !== logo) disposeObject(previous);
+  }
+  if (!next.parent) scene.add(next);
+}
+
 export class Viewer {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -104,11 +117,7 @@ export class Viewer {
   }
 
   private setRoot(root: Group): void {
-    const previous = this.root;
-    if (previous && previous !== this.logo) {
-      this.scene.remove(previous);
-      disposeObject(previous);
-    }
+    swapRoot(this.scene, this.root, root, this.logo);
 
     root.rotation.y = 0;
     root.position.set(0, 0, 0);

@@ -26,7 +26,7 @@ De opdracht schreef D3 voor, het vooronderzoek adviseerde three.js. Beslispunt l
 | Onderdeel | Keuze |
 |---|---|
 | Projectie | Eigen orthografische projectie (`src/lib/geometry.ts`): yaw om de Y-as, pitch om de X-as, `z` bepaalt de diepte. |
-| Tekenen | Canvas 2D, aangestuurd via `d3-selection`; kleur/shading via `d3-color`. Driehoeken worden back-to-front gesorteerd en flat-shaded. |
+| Tekenen | Canvas 2D, aangestuurd via `d3-selection`; kleur/shading via `d3-color`. Achtervlakken worden in een aparte pass eerst geschilderd, daarna de voorvlakken, elk back-to-front gesorteerd en flat-shaded. |
 | Extrusie | `earcut` voor de kapvlakken (inclusief gaten), eigen wandtriangulatie (`src/lib/extrude.ts`). |
 | SVG-parsing | `svgpath` normaliseert het pad (arcs → cubics), eigen flattening en ring/hole-detectie (`src/lib/svg-path.ts`). |
 | STL | Eigen parser voor ASCII en binair (`src/lib/stl.ts`). |
@@ -60,5 +60,5 @@ Het Alliander-logo, de naam en de beeldmerken zijn eigendom van Alliander. Dit i
 
 - Officieel vectorbestand en toestemming van Alliander ontbreken (zie hierboven).
 - Openstaande beslissing: D3 aanhouden of alsnog three.js gebruiken.
-- De painter's algorithm kan bij extreme camerahoeken kleine diepte-artefacten geven; bij de logolagen is dat met laagbanden opgelost.
+- De painter's algorithm kan bij extreme camerahoeken kleine diepte-artefacten geven; bij de logolagen is dat met laagbanden en een aparte achtervlak-pass opgelost.
 - `.gltf` met losse externe buffers wordt niet ondersteund (gebruik `.glb` of een `.gltf` met ingebedde data); dat is een bewuste beperking van de lokale, uploadvrije werking.

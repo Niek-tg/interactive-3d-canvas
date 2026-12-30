@@ -102,14 +102,12 @@ describe('openFile', () => {
     expect(state.loads[2].signal?.aborted).toBe(true);
     expect(state.showLogo.mock.calls.length).toBe(logoCalls + 1);
 
-    // The cancelled load finishing late must not touch the UI.
     state.loads[2].resolve();
     await flush();
     expect(label.textContent).toBe('Logo (reconstructie)');
     expect(pick.disabled).toBe(false);
     expect(reset.hidden).toBe(true);
 
-    // A fresh upload after the reset still works.
     chooseFile('derde.stl');
     expect(pick.disabled).toBe(true);
     state.loads[3].resolve();

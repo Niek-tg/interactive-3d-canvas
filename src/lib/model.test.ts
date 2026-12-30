@@ -100,11 +100,11 @@ describe('createGltfModel', () => {
     const padded = json.length % 4 === 0 ? json : new Uint8Array([...json, ...[32, 32, 32].slice(0, 4 - (json.length % 4))]);
     const buffer = new ArrayBuffer(12 + 8 + padded.length);
     const view = new DataView(buffer);
-    view.setUint32(0, 0x46546c67, true); // glTF
+    view.setUint32(0, 0x46546c67, true);
     view.setUint32(4, 2, true);
     view.setUint32(8, buffer.byteLength, true);
     view.setUint32(12, padded.length, true);
-    view.setUint32(16, 0x4e4f534a, true); // JSON
+    view.setUint32(16, 0x4e4f534a, true);
     new Uint8Array(buffer, 20).set(padded);
 
     await expect(createGltfModel(buffer)).rejects.toThrow(/model\.bin/);

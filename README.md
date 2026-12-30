@@ -48,6 +48,8 @@ Alles draait op **three.js** (`WebGLRenderer`, `SVGLoader`, `ExtrudeGeometry`, `
 
 ## Lokaal draaien
 
+Met [mise](https://mise.jdx.dev) krijg je de juiste versies van Node.js en pnpm: `mise install`. Met `mise run check` draai je alle controles.
+
 ```bash
 pnpm install
 pnpm dev      # http://localhost:5173/interactive-3d-canvas/

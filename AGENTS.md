@@ -19,6 +19,9 @@ Interactive 3D canvas: a browser viewer for an extruded logo and for your own SV
 
 ## Checks
 
+`mise run check` installs the right versions of the tools and the dependencies, and then runs every
+check below. You can also run them one by one.
+
 Run these before every push. All of them must pass. CI runs them only on `main`, where a green run also
 deploys to GitHub Pages.
 

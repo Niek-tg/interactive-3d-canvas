@@ -1,0 +1,17 @@
+[tools]
+node = "22"
+
+[settings]
+idiomatic_version_file_enable_tools = ["pnpm"]
+
+[tasks.install]
+description = "Install the dependencies from the lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.check]
+description = "Run every check that must pass before a push"
+depends = ["install"]
+run = [
+  "pnpm test",
+  "pnpm build",
+]

@@ -4,9 +4,10 @@ Interactive 3D canvas: a browser viewer for an extruded logo and for your own SV
 
 ## Rules
 
-1. **No comments in code.** The only exception is a comment that contains a URL. Make the code clear
-   through names, types and tests instead. Lines that a tool reads, such as `eslint-disable`,
-   `@ts-expect-error`, `noqa`, `# syntax=` and shebangs, are not comments and may stay.
+1. **No comments in code.** The only exceptions are a comment that contains a URL and a task that
+   references an issue, such as `TODO(#123): remove the fallback`. Make the code clear through names,
+   types and tests instead. Lines that a tool reads, such as `eslint-disable`, `@ts-expect-error`,
+   `noqa`, `# syntax=` and shebangs, are not comments and may stay.
 2. **Verify through an idempotent check wherever possible.** If a program can check a requirement, add
    or extend a linter rule, type, test or script for it instead of relying on review. A check gives
    the same result on every run and changes no files or external state.

@@ -6,7 +6,6 @@
   --accent: #005576;
   --accent-hover: #00425b;
   --danger: #9a1b1b;
-  /* stage (DESIGN-v2 §2) */
   --stage-top: #fbfdfe;
   --stage-mid: #eff5f9;
   --stage-bottom: #dde9f0;
@@ -55,8 +54,6 @@ body {
   gap: 16px;
   min-height: 0;
 }
-
-/* ---------- stage ---------- */
 
 .viewer {
   position: relative;
@@ -176,8 +173,6 @@ body {
 .viewer.is-dragging .drop-hint {
   display: block;
 }
-
-/* ---------- controls ---------- */
 
 .toolbar {
   display: flex;

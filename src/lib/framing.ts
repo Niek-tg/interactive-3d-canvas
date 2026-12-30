@@ -1,18 +1,14 @@
 import { Box3, MathUtils, PerspectiveCamera, Spherical, Vector3 } from 'three';
 
-/** Fixed camera target; the model is normalised so its centre sits on y ≈ 0.24. */
 export const TARGET = new Vector3(0, 0.24, 0);
 
-/** Fixed camera pose: the logo must read the same at every breakpoint. */
 export const POSE = { azimuth: -0.22, polar: 1.28 };
 
 export const MIN_POLAR = 0.55;
 export const MAX_POLAR = 1.48;
 
-/** The normalised model floats this far above the shadow plane. */
 export const FLOAT_HEIGHT = 0.06;
 
-/** Unit direction from the target towards the camera. */
 export function directionFor(polar: number, azimuth: number): Vector3 {
   return new Vector3(
     Math.sin(polar) * Math.sin(azimuth),
@@ -21,11 +17,6 @@ export function directionFor(polar: number, azimuth: number): Vector3 {
   ).normalize();
 }
 
-/**
- * Distance at which every corner of `box` sits inside the view frustum, with
- * `padding` as headroom. Corner-projected instead of fit-to-height so a wide
- * logo, a tall STL and a portrait phone all use the same pose.
- */
 export function fitDistance(
   box: Box3,
   camera: PerspectiveCamera,
@@ -55,7 +46,6 @@ export function fitDistance(
   return need * padding;
 }
 
-/** Move a camera offset (camera minus target) around the target, clamped to the pose limits. */
 export function stepSpherical(offset: Vector3, dAzimuth: number, dPolar: number): Vector3 {
   const spherical = new Spherical().setFromVector3(offset);
   spherical.theta += dAzimuth;

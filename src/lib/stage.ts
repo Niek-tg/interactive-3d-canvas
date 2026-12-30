@@ -66,7 +66,6 @@ function gridTexture(renderer: WebGLRenderer): Texture {
       context.lineTo(size, line);
       context.stroke();
     }
-    // Dissolve the grid radially, so the plane never shows an edge.
     const fade = context.createRadialGradient(size / 2, size / 2, size * 0.06, size / 2, size / 2, size * 0.5);
     fade.addColorStop(0, 'rgba(0,0,0,0)');
     fade.addColorStop(0.35, 'rgba(0,0,0,0.25)');
@@ -93,7 +92,6 @@ function dotTexture(): Texture {
   });
 }
 
-/** 300 grey-blue dust motes in two size layers; sparser and smaller on phones. */
 function createDust(
   map: Texture,
   count: number,

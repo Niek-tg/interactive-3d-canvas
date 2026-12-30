@@ -5,10 +5,6 @@ export interface LightRig {
   setCompact(compact: boolean): void;
 }
 
-/**
- * Four-light rig plus a procedural environment (§4 of DESIGN-v2). The env is
- * three's own RoomEnvironment, so no HDRI file and no extra dependency.
- */
 export function createLighting(renderer: WebGLRenderer, scene: Scene, compact: boolean): LightRig {
   const pmrem = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
@@ -39,7 +35,6 @@ export function createLighting(renderer: WebGLRenderer, scene: Scene, compact: b
   rim.position.set(-1.25, 1.7, -1.9);
   scene.add(rim);
 
-  // The helper scene and the generator are not needed after the lookup texture exists.
   room.traverse((object) => {
     const mesh = object as Mesh;
     if (!mesh.isMesh) return;

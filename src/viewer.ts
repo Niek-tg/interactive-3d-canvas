@@ -24,11 +24,6 @@ const IDLE_RAMP = 600;
 const ACTIVE_WINDOW = 1000;
 const IDLE_FRAME_MS = 33;
 
-/**
- * Swap the shown root: detach the outgoing one, attach the incoming one. The
- * cached logo only leaves the scene so it can be reused on reset; a user model
- * is disposed.
- */
 export function swapRoot(scene: Scene, previous: Group | null, next: Group, logo: Group | null): void {
   if (previous && previous !== next) {
     scene.remove(previous);
@@ -94,17 +89,13 @@ export class Viewer {
     requestAnimationFrame(this.tick);
   }
 
-  /** Start model: the bundled logo reconstruction. */
   showLogo(): void {
     this.logo ??= normalise(buildLogo(logoText));
     this.setRoot(this.logo);
   }
 
-  /** Show a user file. Rejects with a Dutch message and keeps the current model. */
   async loadFile(file: File, signal?: AbortSignal): Promise<void> {
     const model = await createModelFromFile(file);
-    // Cancelled (reset or a newer upload): drop the result instead of replacing
-    // what the viewer currently shows.
     if (signal?.aborted) {
       disposeObject(model);
       return;
@@ -137,7 +128,6 @@ export class Viewer {
     this.reframe();
   }
 
-  /** Recompute the camera distance for the current model and stage aspect. */
   private reframe(): void {
     if (!this.root) return;
     const { width, height } = this.size();

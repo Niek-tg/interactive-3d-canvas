@@ -10,7 +10,6 @@ import {
 } from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
-/** Front-face height per plaque layer, so overlapping layers never z-fight. */
 export const LOGO_FRONT: Record<string, number> = {
   green: 18.5,
   orange: 17,
@@ -20,7 +19,6 @@ export const LOGO_FRONT: Record<string, number> = {
 
 const DEPTH: Record<string, number> = { green: 16, orange: 16, red: 16, white: 4 };
 
-/** Base colours, deliberately darker than the brand hex: ACES lightens them (§6 of DESIGN-v2). */
 const COLOUR: Record<string, number> = {
   green: 0x527a24,
   orange: 0xdc5600,
@@ -57,7 +55,6 @@ function extrude(shapes: Shape[], depth: number): ExtrudeGeometry {
   });
 }
 
-/** Map a path fill of the reconstruction onto one of the four plaque layers. */
 function layerKey(fill: string): keyof typeof LOGO_FRONT {
   if (fill.includes('brand-green')) return 'green';
   if (fill.includes('brand-orange')) return 'orange';
@@ -69,7 +66,6 @@ function fillOf(path: { userData?: { node?: Element | null } }): string {
   return (path.userData?.node?.getAttribute('fill') ?? '').trim().toLowerCase();
 }
 
-/** A fill we cannot resolve (gradient reference, image) falls back to the app accent. */
 function colourFor(fill: string): ColorRepresentation {
   if (!fill || fill.startsWith('url(')) return ACCENT;
   try {
@@ -89,7 +85,6 @@ function extentOf(shapes: Shape[]): number {
   return Math.max(box.max.x - box.min.x, box.max.y - box.min.y);
 }
 
-/** The bundled reconstruction as a four-layer beveled relief. */
 export function buildLogo(svgText: string): Group {
   const group = new Group();
   for (const path of new SVGLoader().parse(svgText).paths) {
@@ -105,11 +100,10 @@ export function buildLogo(svgText: string): Group {
   }
 
   if (group.children.length === 0) throw new Error('De SVG bevat geen vlakken om te extruderen.');
-  group.scale.y = -1; // SVG y grows downwards, the scene is y-up
+  group.scale.y = -1;
   return group;
 }
 
-/** An uploaded SVG: one extruded material per distinct fill, accent for unfilled paths. */
 export function buildSvgModel(svgText: string): Group {
   const layers = new SVGLoader()
     .parse(svgText)

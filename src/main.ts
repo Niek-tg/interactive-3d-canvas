@@ -111,7 +111,6 @@ viewerEl.addEventListener('drop', (event) => {
   if (file) void openFile(file);
 });
 
-// Keep the browser from navigating away when a file misses the viewer.
 for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (event) => event.preventDefault());
 }

@@ -9,7 +9,6 @@ function model(): Group {
   return normalise(new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial()));
 }
 
-/** Geometry dispose spies of every mesh below an object. */
 function disposeSpies(root: Group) {
   const spies: ReturnType<typeof vi.fn>[] = [];
   root.traverse((child) => {
@@ -28,12 +27,10 @@ describe('swapRoot', () => {
     swapRoot(scene, null, logo, logo);
     expect(scene.children).toContain(logo);
 
-    // Upload path of Viewer.loadFile(): the logo is the outgoing root.
     swapRoot(scene, logo, upload, logo);
 
     expect(scene.children).not.toContain(logo);
     expect(scene.children).toEqual([upload]);
-    // Still cached for reset: nothing of the logo was disposed.
     expect(logoGeometry.every((spy) => spy.mock.calls.length === 0)).toBe(true);
   });
 
@@ -46,7 +43,6 @@ describe('swapRoot', () => {
 
     swapRoot(scene, null, logo, logo);
     swapRoot(scene, logo, upload, logo);
-    // Viewer.showLogo() reuses this.logo.
     swapRoot(scene, upload, logo, logo);
 
     expect(scene.children).toEqual([logo]);

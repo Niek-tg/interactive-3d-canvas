@@ -28,7 +28,6 @@ describe('buildLogo', () => {
   it('keeps the beveled triangle budget', () => {
     const triangles = countTriangles(buildLogo(logoText));
 
-    // 7.7k triangles with a bevel; the bevel is what catches the rim light.
     expect(triangles).toBeGreaterThan(6_000);
     expect(triangles).toBeLessThan(12_000);
   });
@@ -45,7 +44,6 @@ describe('buildSvgModel', () => {
 
     expect(meshes).toHaveLength(2);
     expect((meshes[0].material as MeshPhysicalMaterial).color.getHexString()).toBe('ff0000');
-    // No fill attribute: falls back to the app accent.
     expect((meshes[1].material as MeshPhysicalMaterial).color.getHexString()).toBe('005576');
     expect(countTriangles(model)).toBeGreaterThan(0);
   });
@@ -53,8 +51,6 @@ describe('buildSvgModel', () => {
   it('keeps a hole open in the extrusion', () => {
     const model = buildSvgModel(SIMPLE_SVG);
     const mesh = model.children[0] as Mesh;
-    // A ring (outer square plus hole) has two cap rings and two walls, so it
-    // needs well over the 12 triangles of a solid square.
     expect(mesh.geometry.attributes.position.count / 3).toBeGreaterThan(12);
   });
 
